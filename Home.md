@@ -90,7 +90,7 @@ PassengerId       Survived          Pclass          Name               Sex      
  Length:891        
  Class :character  
  Mode  :character  
->colSums(is.na(train))
+**>colSums(is.na(train))**
 PassengerId    Survived      Pclass        Name         Sex         Age       SibSp       Parch 
           0           0           0           0           0         177           0           0 
      Ticket        Fare       Cabin    Embarked 
@@ -114,12 +114,12 @@ PassengerId    Survived      Pclass        Name         Sex         Age       Si
  Max.   :9.0000                            Max.   :512.329                                        
                                                   NA's   :1      
 
-****>colSum(is.na(test))****
+**>colSum(is.na(test))**
 PassengerId      Pclass        Name         Sex         Age       SibSp       Parch      Ticket 
           0           0           0           0          86           0           0           0 
        Fare       Cabin    Embarked 
           1           0           0 
-2.1 Missing Value Data**
+2.1 Missing Value Data
 
 **> train$Age<- ifelse(is.na(train$Age),28,train$Age)**
 **> train$Embarked<- ifelse(is.na(train$Embarked),"s",train$Embarked)**
@@ -376,15 +376,15 @@ Number of Fisher Scoring iterations: 5
        1                   3              4               8             9              11 
 0.1333910              0.6564932      0.9226794        0.1550750     0.6479577      0.8112618 
 
->Predicted_class<-ifelse(Predicted>= 0.5,1,0)
->head(Predicted_class)
+**>Predicted_class<-ifelse(Predicted>= 0.5,1,0)**
+**>head(Predicted_class)**
  2  3  5  9 10 13 
  1  1  0  1  1  0 
 
 4.4. Confusion Matrix
 #Confusion Matrix
->table(Predicted= Predicted_class, Actual= testing_data$Survived)
-                    Actual
+**>table(Predicted= Predicted_class, Actual= testing_data$Survived)**
+            Actual
 Predicted       0  1
         0      88 20
         1      14 57
