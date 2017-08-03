@@ -22,6 +22,7 @@ Welcome to the Titenic wiki!
 
  5 .Conclusion
 
+
 1. 1.Introduction
    This is my first step at a Kaggle script. I have chosen to work with Titanic dataset . I will do data mining and Freature Engineering to find few independent variable.I will  use Logistic Regression to create a model predicting survival on the the Titanic. I am new to Machine Learning and hoping to learn a lot,So, feedback is very welcome.
 
@@ -35,11 +36,14 @@ library(glmnet)#model creation
 library(ROCR) #Roc curve
 
 let’s read in and take a peek at the data.
+
 **>train <- read.csv("..............\\train.csv", stringsAsFactors = F)**
 **>test  <- read.csv(".................\\test.csv", stringsAsFactors = F)**
 
  #Cheack Data
+
 **>str(train)**
+
 data.frame':    891 obs. of  12 variables:
  $ PassengerId: int  1 2 3 4 5 6 7 8 9 10 ...
  $ Survived   : int  0 1 1 1 0 0 0 0 1 1 ...
@@ -53,7 +57,9 @@ data.frame':    891 obs. of  12 variables:
  $ Fare       : num  7.25 71.28 7.92 53.1 8.05 ...
  $ Cabin      : chr  "" "C85" "" "C123" ...
  $ Embarked   : chr  "S" "C" "S" "S" ...
+
 **>str(test)**
+
 'data.frame':   418 obs. of  11 variables:
  $ PassengerId: int  892 893 894 895 896 897 898 899 900 901 ...
  $ Pclass     : int  3 3 2 3 3 3 3 2 3 3 ...
@@ -68,8 +74,11 @@ data.frame':    891 obs. of  12 variables:
  $ Embarked   : chr  "Q" "S" "Q" "S" ...
 
 2.Data Mining
+
 For the the Data mining we have to find summary of the data. So, we can find the mean , Median,Mode will hepl as fill missing value.
+
 **>summary(train)**
+
 PassengerId       Survived          Pclass          Name               Sex                 Age       
  Min.   :  1.0   Min.   :0.0000   Min.   :1.000   Length:891         Length:891         Min.   : 0.42  
  1st Qu.:223.5   1st Qu.:0.0000   1st Qu.:2.000   Class :character   Class :character   1st Qu.:20.12  
@@ -90,13 +99,17 @@ PassengerId       Survived          Pclass          Name               Sex      
  Length:891        
  Class :character  
  Mode  :character  
+
 **>colSums(is.na(train))**
+
 PassengerId    Survived      Pclass        Name         Sex         Age       SibSp       Parch 
           0           0           0           0           0         177           0           0 
      Ticket        Fare       Cabin    Embarked 
           0           0           0           0 
 
+
 **>summary(test)**
+
   PassengerId         Pclass          Name               Sex                 Age            SibSp       
  Min.   : 892.0   Min.   :1.000        Length:418        Length:418    Min.   : 0.17   Min.   :0.0000  
  1st Qu.: 996.2   1st Qu.:1.000   Class :character   Class :character   1st  Qu.:21.00   1st Qu.:0.0000 
@@ -114,44 +127,62 @@ PassengerId    Survived      Pclass        Name         Sex         Age       Si
  Max.   :9.0000                            Max.   :512.329                                        
                                                   NA's   :1      
 
+
 **>colSum(is.na(test))**
+
 PassengerId      Pclass        Name         Sex         Age       SibSp       Parch      Ticket 
           0           0           0           0          86           0           0           0 
        Fare       Cabin    Embarked 
           1           0           0 
+
 2.1 Missing Value Data
 
+
 **> train$Age<- ifelse(is.na(train$Age),28,train$Age)**
+
 **> train$Embarked<- ifelse(is.na(train$Embarked),"s",train$Embarked)**
+
 **> test$Age<- ifelse(is.na(test$Age),27,test$Age)**
+
 **> test$Fare<-ifelse(is.na(test$Fare),14.54,test$Fare)**
 
 ****> colSums(is.na(train))****
+
 PassengerId    Survived      Pclass        Name         Sex         Age       SibSp       Parch 
           0           0           0           0           0           0           0           0 
      Ticket        Fare       Cabin    Embarked 
           0           0           0           0 
+
 **> colSums(is.na(test))**
+
 PassengerId      Pclass        Name         Sex         Age       SibSp       Parch      Ticket 
           0           0           0           0           0           0           0           0 
        Fare       Cabin    Embarked 
           0           0           0 
 
 2.2 Outlier Tretment
+
 **>quantile(train$Fare,c(0.10,0.20,0.30,0.40,0.50,0.70,0.80,0.90,0.95,0.99,0.999,1.0))**
+
      10%      20%      30%      40%      50%      70%      80%      90%      95%      99%    99.9% 
   7.5500   7.8542   8.0500  10.5000  14.4542  27.0000  39.6875  77.9583 112.0791 249.0062 512.3292 
     100% 
 512.3292 
+
 **> train$Fare_capped<-ifelse(train$Fare>249.0062,249.0062,train$Fare)**
+
 **>quantile(test$Fare,c(0.10,0.20,0.30,0.40,0.50,0.70,0.80,0.90,0.95,0.99,0.999,1.0))**
       10%       20%       30%       40%       50%       70%       80%       90%       95%       99% 
   7.64376   7.79580   8.05000  11.34166  14.45420  26.55000  46.34000  79.20000 151.55000 262.37500 
     99.9%      100% 
 408.35892 512.32920 
+
 **> test$Fare_capped<-ifelse(test$Fare>262.37500,262.37500,test$Fare)**
+
 **>full <- bind_rows(train, test) **
+
 **> str(full)**
+
 'data.frame':   1309 obs. of  13 variables:
  $ PassengerId: int  1 2 3 4 5 6 7 8 9 10 ...
  $ Survived   : int  0 1 1 1 0 0 0 0 1 1 ...
@@ -174,23 +205,35 @@ Name variable catch my eyes, we can see the Name contain prefix, surname so we w
 
 3.1 Passenger Names
 # Grab title from passenger names
+
 **>full$Title <- gsub('(.*, )|(\\..*)', '', full$Name)**
+
 # Show title counts by sex
+
 **>table(full$Sex, full$Title)**
+
   
   Capt Col Don Dona  Dr Jonkheer Lady Major Master Miss Mlle Mme  Mr Mrs  Ms Rev Sir the Countess
   female    0   0   0    1   1    0    1     0      0  260    2   1   0 197   2   0   0    1
   male      1   4   1    0   7    1    0     2     61    0    0   0 757   0   0   8   1     0
 
 # Titles with very low cell counts to be combined to "rare" level
+
 **>rare_title <- c('Dona', 'Lady', 'the Countess','Capt', 'Col', 'Don', **
                 **'Dr', 'Major', 'Rev', 'Sir', 'Jonkheer')**
+
 # Also reassign mlle, ms, and mme accordingly
+
 **>full$Title[full$Title == 'Mlle']        <- 'Miss' **
+
 **>full$Title[full$Title == 'Ms']          <- 'Miss'**
+
 **>full$Title[full$Title == 'Mme']         <- 'Mrs' **
+
 **>full$Title[full$Title %in% rare_title]  <- 'Rare Title'**
+
 # Show title counts by sex again
+
 **>table(full$Sex, full$Title)**
         Master Miss  Mr Mrs Rare Title
   female    0  264   0  198      4
@@ -198,19 +241,29 @@ Name variable catch my eyes, we can see the Name contain prefix, surname so we w
 
 
 3.2 Family Size
+
 # Create a family size variable including the passenger themselves
+
 **>full$Fsize <- full$SibSp + full$Parch + 1**
+
 # Use ggplot2 to visualize the relationship between family size & survival
+
 **>ggplot(full[1:891,], aes(x = Fsize, fill = factor(Survived))) +
   geom_bar(stat='count', position='dodge') +
   scale_x_continuous(breaks=c(1:11)) +
   labs(x = 'Family Size')**
- # Discretize family size
+
+ # Discrete family size
+
 **>full$FsizeD[full$Fsize == 1] <- 'singleton'**
+
 **>full$FsizeD[full$Fsize < 5 & full$Fsize > 1] <- 'small'**
+
 **>full$FsizeD[full$Fsize > 4] <- 'large'**
 
+
 ## First we'll look at the relationship between age & survival
+
 **>ggplot(full[1:891,], aes(Age, fill = factor(Survived))) + 
   geom_histogram()**
 
@@ -218,40 +271,68 @@ Name variable catch my eyes, we can see the Name contain prefix, surname so we w
 3.3 New Variable
 
  # Create the column child, and indicate whether child or adult
+
 **>full$Child[full$Age < 18] <- 'Child'**
+
 **>full$Child[full$Age >= 18] <- 'Adult'**
+
 # Show counts
+
 **>table(full$Child, full$Survived)**
+
               0   1
   Adult      497 281
   Child       52  61
 
+
 # Adding Mother variable
+
 **>full$Mother <- 'Not Mother'**
+
 **>full$Mother[full$Sex == 'female' & full$Parch > 0 & full$Age > 18 & full$Title != 'Miss'] <- 'Mother'**
+
 # Show counts
+
 **>table(full$Mother, full$Survived)**
+
               0   1
   Mother      16  39
   Not Mother 533 303
+
 # Finish by factorizing our two new factor variables
+
 **>full$Child  <- factor(full$Child)**
+
 **>full$Mother <- factor(full$Mother)**
 
 3.4 Changing Categorical data into Numerical Data
+
 #Changing Categorical data to Numerical Data
+
 **>full$Sex_new<-ifelse(full$Sex=="male",1,0)**
+
 **>full$Embarked_new<-ifelse(full$Embarked=="S",1,ifelse(full$Embarked=="c",2,3))**
+
 **>full$Title_new<-ifelse(full$Title=="Mr",1,ifelse(full$Title=="Mrs",2,ifelse(full$Title=="Miss",3,4)))**
+
 **>full$Child_new<-ifelse(full$Child=="Child",1,2)**
+
 **>full$FsizeD_new<-ifelse(full$FsizeD=="small",1,ifelse(full$FsizeD=="large",2,3))**
+
 **>full$Mother_new<-ifelse(full$Mother=="Mother",1,2)**
+
 #deleting Categorical column 
+
 **>full_1<-full[,-c(1,4,5,9,10,11,12,14,16,17,18)]**
+
 3.5 Correlation Matrix
+
 # Correlation Matrix
+
 **>correlation1<-cor(full_1[1:891,],full_1[1:891,])**
+
 **>correlation1**
+
  Survived      Pclass         Age       SibSp       Parch   Fare_capped       Fsize
 Survived      1.00000000 -0.33848104 -0.06491042 -0.03532250  0.08162941  2.730081e-01  0.01663899
 Pclass       -0.33848104  1.00000000 -0.33989833  0.08308136  0.01844267 -6.060501e-01  0.06599691
@@ -284,26 +365,39 @@ Mother_new    0.34769728  0.023409287 -0.05879673 -9.775245e-02  0.30326742  1.0
 **>write.csv(correlation1,"correlation1.csv")**
 
    4.Model
+
 4.1 Data split
-Here i am divaiding data first into test and train.
-In train data we divided the data into two parts traing set and validation set.
+
+Here i am dividing data first into test and train.
+In train data we divided the data into two parts traning set and validation set.
+
 # Split the data back into a train set and a test set
+
 **>train <- full[1:891,]**
+
 **>test <- full[892:1309,]**
 
 # Divide Train data into Traing_data and Validation data.
+
 **>set.seed(3)**
+
 **>train_1 =  sample(1:nrow(train),nrow(train)*0.80)**
+
 **>Validation = -train_1**
+
 **>training_data = train[train_1,]**
+
 **>testing_data = train[Validation,]**
 
 4.2 Building Model
+
 #Logist Regression Model
+
 **>logit1<- glm(Survived ~ Pclass + Age + SibSp + Parch + Fare_capped
  Fsize + Mother_new + Sex_new + Embarked_new + Title_new + Child_new + FsizeD_new, family = binomial("logit") ,data=training_data)**
 
 **>summary(logit1)**
+
 Call:
 glm(formula = Survived ~ Pclass + Age + SibSp + Parch + Fare_capped + 
     Fsize + Mother_new + Sex_new + Embarked_new + Title_new + 
@@ -340,7 +434,9 @@ AIC: 635.54
 Number of Fisher Scoring iterations: 5
 
 **> logit2<- glm(Survived ~ Pclass + Age + SibSp + Parch + Sex_new + Title_new +  FsizeD_new, family = binomial("logit") ,data=training_data)**
+
 **> summary(logit2)**
+
 
 Call:
 glm(formula = Survived ~ Pclass + Age + SibSp + Parch + Sex_new + 
@@ -371,19 +467,27 @@ AIC: 637.87
 
 Number of Fisher Scoring iterations: 5
 
+
 **>Predicted<- predict(logit2,testing_data, type="response")**
+
 **>head(Predicted)**
        1                   3              4               8             9              11 
 0.1333910              0.6564932      0.9226794        0.1550750     0.6479577      0.8112618 
 
+
 **>Predicted_class<-ifelse(Predicted>= 0.5,1,0)**
+
 **>head(Predicted_class)**
+
  2  3  5  9 10 13 
  1  1  0  1  1  0 
 
 4.4. Confusion Matrix
+
 #Confusion Matrix
+
 **>table(Predicted= Predicted_class, Actual= testing_data$Survived)**
+
             Actual
 Predicted       0  1
         0      88 20
@@ -391,36 +495,57 @@ Predicted       0  1
 
 
 4.6 ROC 
+
 ROC curve use to find relation between True rate positive and False Rate Positive.By the ROCR_Performance we can find the best cut off point or we can find the Threshold value.
+
 #ROC
+
 **>Titenic_ROC_pred= prediction(Predicted,testing_data$Survived)**
+
 **>Titenic_RoCR_performance= performance(Titenic_ROC_pred,"tpr","fpr")**
+
 #Roc curve
+
 **>plot(Titenic_RoCR_performance,main="Roc Curve")
+
 **>View(cbind.data.frame(Cutoff=Titenic_RoCR_performance@alpha.values[[1]],
                       **FPR = Titenic_RoCR_performance@x.values[[1]],
                       **TPR = Titenic_RoCR_performance@y.values[[1]]))**
 
 **>Predicted_class1<-ifelse(Predicted>= 0.366,1,0)**
+
 **>head(Predicted_class1)**
+
 **>table(Predicted= Predicted_class1, Actual= testing_data$Survived)**
+
  2  3  5  9 10 13 
  1  1  0  1  1  0 
+
 #confusion Matrix or Misclassification
+
 **>table(Predicted= Predicted_class1, Actual= testing_data$Survived)**
+
               Actual
 Predicted      0  1
         0      78 13
         1      24 64
+
 4.7 Prediction
+
 **> Predicted_test<- predict(logit2,test, type="response")**
+
 **> head(Predicted_test)**
+
        892           893              894               895             896              897 
     0.07362306   0.46685196     0.09284362          0.08802472      0.59943790       0.11908113 
+
 **> Predicted_class_test<-ifelse(Predicted_test>= 0.366,1,0)**
+
 **> head(Predicted_class_test)**
-892 893 894 895 896 897 
-  0    1     0     0      1     0 
+
+ 892  893  894  895  896   897 
+  0    1     0   0    1     0 
+
 **>write.csv(Predicted_class_test,"Predicted_test.csv")**
 
 5.Conclusion :
