@@ -38,6 +38,7 @@ library(ROCR) #Roc curve
 let’s read in and take a peek at the data.
 
 **>train <- read.csv("..............\\train.csv", stringsAsFactors = F)**
+
 **>test  <- read.csv(".................\\test.csv", stringsAsFactors = F)**
 
  #Cheack Data
@@ -391,7 +392,7 @@ In train data we divided the data into two parts traning set and validation set.
 
 4.2 Building Model
 
-#Logist Regression Model
+#Logistc Regression Model
 
 **>logit1<- glm(Survived ~ Pclass + Age + SibSp + Parch + Fare_capped
  Fsize + Mother_new + Sex_new + Embarked_new + Title_new + Child_new + FsizeD_new, family = binomial("logit") ,data=training_data)**
@@ -549,5 +550,5 @@ Predicted      0  1
 **>write.csv(Predicted_class_test,"Predicted_test.csv")**
 
 5.Conclusion :
-This is my first participation in the Kaggle. If you like my model then please give me a feedback it's really means alot.
+This is my first participation in the Kaggle. If you like my model then please give me a feedback it's really means a lot.
 
